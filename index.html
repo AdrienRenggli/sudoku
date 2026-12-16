@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cahier de Sudoku</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="booklet">
+  <header class="booklet-header">
+    <span class="doodle">✎</span>
+    <h1>Cahier de Sudoku</h1>
+    <p class="subtitle">— grille n° <span id="puzzle-number">1</span> —</p>
+  </header>
+
+  <div class="controls">
+    <span class="controls-label">Difficulté :</span>
+    <div class="difficulty" id="difficulty" role="radiogroup">
+      <button class="diff-option" data-value="easy" role="radio">facile</button>
+      <button class="diff-option selected" data-value="medium" role="radio">moyen</button>
+      <button class="diff-option" data-value="hard" role="radio">difficile</button>
+      <button class="diff-option" data-value="expert" role="radio">expert</button>
+    </div>
+  </div>
+
+  <div class="game">
+    <div class="board-wrap">
+        <div id="board" class="board" aria-label="Grille de sudoku"></div>
+    </div>
+    
+    <div class="page-footer">
+      <div class="numpad">
+        <button class="num" data-value="1">1</button>
+        <button class="num" data-value="2">2</button>
+        <button class="num" data-value="3">3</button>
+        <button class="num" data-value="4">4</button>
+        <button class="num" data-value="5">5</button>
+        <button class="num" data-value="6">6</button>
+        <button class="num" data-value="7">7</button>
+        <button class="num" data-value="8">8</button>
+        <button class="num" data-value="9">9</button>
+        <button id="btn-erase" class="action">gomme</button>
+      </div>
+
+      <div class="toolbar">
+        <button id="toggle-mode" class="action">mode : valeur</button>
+        <button id="btn-undo" class="action">↩ revenir</button>
+        <button id="btn-restart" class="action">recommencer</button>
+        <button id="btn-solve" class="action">la solution !</button>
+        <button id="btn-new" class="action primary">nouvelle page</button>
+      </div>
+    </div>
+
+    <div class="margin-notes">
+      <span id="timer">00:00</span>
+      <span id="status"></span>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
