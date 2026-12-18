@@ -22,6 +22,14 @@ const ui = new UI({
     board.mode = board.mode === 'value' ? 'note' : 'value';
     ui.toggleModeLabel(board.mode);
   },
+  setLiveCheck: enabled => {
+    board.liveCheck = enabled;
+    ui.render(board);
+    if (enabled && board.isSolved()) {
+      timer.stop();
+      ui.setStatus(`🎉 Bravo ! Résolu en ${timer.format()}.`, true);
+    }
+  },
   arrow: key => {
     if (!board.selected) return board.select(0, 0);
     let { row, col } = board.selected;

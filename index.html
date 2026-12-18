@@ -32,7 +32,7 @@
     <div class="board-wrap">
         <div id="board" class="board" aria-label="Grille de sudoku"></div>
     </div>
-    
+
     <div class="page-footer">
       <div class="numpad">
         <button class="num" data-value="1">1</button>
@@ -47,8 +47,18 @@
         <button id="btn-erase" class="action">gomme</button>
       </div>
 
+      <div class="mode-row">
+        <button id="toggle-mode" class="mode-toggle" title="Basculer entre crayon (possibilités) et stylo (valeurs)">
+          <span class="mode-icon">✏️</span>
+          <span class="mode-label">possibilités</span>
+        </button>
+        <label class="check-toggle">
+          <input type="checkbox" id="check-live">
+          <span>correction en temps réel</span>
+        </label>
+      </div>
+
       <div class="toolbar">
-        <button id="toggle-mode" class="action">mode : valeur</button>
         <button id="btn-undo" class="action">↩ revenir</button>
         <button id="btn-restart" class="action">recommencer</button>
         <button id="btn-solve" class="action">la solution !</button>

@@ -114,21 +114,21 @@ body {
 }
 .board {
   display: grid;
-  grid-template-columns: repeat(9, 1fr);   /* au lieu de 46px fixes */
+  grid-template-columns: repeat(9, 1fr);
   grid-template-rows: repeat(9, 1fr);
-  aspect-ratio: 1 / 1;                      /* garde des cellules carrées */
+  aspect-ratio: 1 / 1;
   width: 100%;
   border: 3px solid var(--line-dark);
   border-radius: 2px;
   background: #fffdf7;
   box-shadow: 2px 3px 0 rgba(43,58,85,.12);
   user-select: none;
-  font-size: clamp(1rem, 4.5vw, 1.5rem);    /* chiffres qui suivent la taille */
+  font-size: clamp(1rem, 4.5vw, 1.5rem);
 }
 .cell {
   display: flex; align-items: center; justify-content: center;
   border: 1px solid var(--line);
-  font-size: 1em;                            /* hérite du clamp du .board */
+  font-size: 1em;
   color: var(--blue-pen);
   cursor: pointer;
   position: relative;
@@ -168,7 +168,7 @@ body {
 }
 
 /* ---------- Boutons "écrits à la main" ---------- */
-.action, .num, #toggle-mode {
+.action, .num {
   font-family: 'Caveat', cursive;
   font-size: 1.25rem;
   font-weight: 600;
@@ -196,11 +196,46 @@ body {
   background: var(--blue-pen);
   border-color: var(--blue-pen);
 }
-#toggle-mode.note-mode {
-  color: var(--green-pen);
-  border-color: var(--green-pen);
-  background: #eef7ee;
+
+/* ---------- Bouton mode crayon / stylo (séparé) ---------- */
+.mode-row {
+  display: flex; justify-content: center; align-items: center;
+  gap: .9rem; flex-wrap: wrap;
+  margin-top: .9rem;
 }
+.mode-toggle {
+  font-family: 'Caveat', cursive;
+  font-size: 1.3rem; font-weight: 600;
+  display: flex; align-items: center; gap: .4rem;
+  color: var(--pencil);
+  background: #f1f1ee;
+  border: 2px dashed var(--pencil);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  padding: .15rem .9rem;
+  cursor: pointer;
+  transform: rotate(-.6deg);
+  box-shadow: 1.5px 2px 0 rgba(43,58,85,.2);
+  transition: all .15s;
+}
+.mode-toggle .mode-icon { font-size: 1.2rem; }
+/* mode valeur certaine : bleu stylo */
+.mode-toggle:not(.note-mode) {
+  color: var(--blue-pen);
+  background: #eaf0fb;
+  border-style: solid;
+  border-color: var(--blue-pen);
+}
+.mode-toggle:hover { transform: rotate(0deg) scale(1.04); }
+.mode-toggle:active { transform: translate(1px, 2px); box-shadow: none; }
+
+/* Case "correction en temps réel" */
+.check-toggle {
+  font-family: 'Caveat', cursive;
+  font-size: 1.2rem; color: var(--ink);
+  display: flex; align-items: center; gap: .4rem;
+  cursor: pointer;
+}
+.check-toggle input { accent-color: var(--red-pen); width: 1.05em; height: 1.05em; }
 
 /* ---------- Pavé numérique ---------- */
 .page-footer { margin-top: 1.4rem; }

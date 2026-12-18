@@ -29,6 +29,15 @@ export class UI {
     document.getElementById('btn-solve').addEventListener('click', handlers.solve);
     this.modeBtn.addEventListener('click', () => handlers.toggleMode());
 
+    // Correction en temps réel : désactivée par défaut
+    this.liveCheck = false;
+    const checkEl = document.getElementById('check-live');
+    checkEl.checked = false;
+    checkEl.addEventListener('change', () => {
+      this.liveCheck = checkEl.checked;
+      handlers.setLiveCheck(this.liveCheck);
+    });
+
     document.addEventListener('keydown', e => {
       if (e.key >= '1' && e.key <= '9') handlers.setCell(+e.key);
       else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') handlers.setCell(0);
@@ -48,8 +57,17 @@ export class UI {
   }
 
   toggleModeLabel(mode) {
-    this.modeBtn.textContent = mode === 'value' ? 'Mode : Valeur' : 'Mode : Notes';
-    this.modeBtn.classList.toggle('note-mode', mode === 'note');
+    const icon = this.modeBtn.querySelector('.mode-icon');
+    const label = this.modeBtn.querySelector('.mode-label');
+    if (mode === 'note') {
+      icon.textContent = '✏️';
+      label.textContent = 'possibilités';
+      this.modeBtn.classList.add('note-mode');
+    } else {
+      icon.textContent = '🖊️';
+      label.textContent = 'valeur certaine';
+      this.modeBtn.classList.remove('note-mode');
+    }
   }
 
   render(board) {
@@ -59,8 +77,8 @@ export class UI {
         const v = board.values[r][c];
         cell.textContent = v !== 0 ? v : '';
         cell.classList.toggle('given', board.isGiven(r, c));
-        cell.classList.toggle('error', !board.isGiven(r, c) && board.conflicts(r, c));
-        cell.classList.toggle('wrong', !board.isGiven(r, c) && v !== 0 && !board.isCorrect(r, c));
+        cell.classList.toggle('error', this.liveCheck && !board.isGiven(r, c) && board.conflicts(r, c));
+        cell.classList.toggle('wrong', this.liveCheck && !board.isGiven(r, c) && v !== 0 && !board.isCorrect(r, c));
         const notes = board.notes[r][c];
         cell.classList.toggle('notes', v === 0 && notes.size > 0);
         if (v === 0 && notes.size > 0) {

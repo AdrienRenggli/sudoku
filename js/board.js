@@ -9,7 +9,8 @@ export class Board {
     this.solution = solution;
     this.history = [];   // [{row, col, prevValue, prevNotes:[...]}]
     this.selected = null;
-    this.mode = 'value'; // 'value' | 'note'
+    this.mode = 'note';     // on commence au crayon : possibilités
+    this.liveCheck = false; // correction en temps réel désactivée par défaut
   }
 
   select(row, col) { this.selected = { row, col }; }
