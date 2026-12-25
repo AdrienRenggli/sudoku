@@ -124,7 +124,6 @@ body {
   background: #fffdf7;
   box-shadow: 2px 3px 0 rgba(43,58,85,.12);
   user-select: none;
-  /* chiffres lisibles : police claire, taille adaptée aux petits écrans */
   font-family: var(--digit-font);
   font-size: clamp(.95rem, 4.2vw, 1.45rem);
 }
@@ -132,17 +131,17 @@ body {
   display: flex; align-items: center; justify-content: center;
   border: 1px solid var(--line);
   font-family: var(--digit-font);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1;               /* évite que 3, 6, 7, 8, 9 débordent */
   padding: 0;
-  font-size: .95em;             /* Patrick Hand est compact : on peut remettre une belle taille */
+  font-size: .92em;             /* marge de sécurité dans la case */
   color: var(--blue-pen);
   cursor: pointer;
   position: relative;
   transition: background .1s;
   min-width: 0;
   min-height: 0;
-  overflow: visible;            /* plus de chiffres coupés en bas/haut */
+  overflow: visible;
 }
 /* traits plus marqués tous les 3 */
 .cell:nth-child(3n) { border-right: 2px solid var(--line-dark); }
@@ -152,7 +151,7 @@ body {
 
 .cell.given {
   color: var(--ink);
-  font-weight: 400;
+  font-weight: 800;
 }
 .cell.wrong { color: var(--red-pen); }
 .cell.selected { background: #f7e8b5 !important; }
@@ -170,7 +169,7 @@ body {
 .cell.notes i {
   font-style: normal;
   font-family: var(--digit-font);
-  font-weight: 400;
+  font-weight: 600;
   font-size: .58em;
   line-height: 1;
   color: var(--pencil);
@@ -208,8 +207,26 @@ body {
   border-color: var(--blue-pen);
 }
 
-/* pavé numérique : chiffres lisibles eux aussi */
-.numpad .num { font-family: var(--digit-font); }
+/* pavé numérique : chiffres manuscrits */
+.numpad .num { font-family: var(--digit-font); font-weight: 700; }
+
+/* Chiffre actif sur le pavé : stylo bleu "posé" */
+.num.active-digit {
+  background: var(--blue-pen) !important;
+  color: #fff !important;
+  border-color: var(--blue-pen);
+  transform: rotate(0deg) scale(1.08);
+  box-shadow: 2px 3px 0 rgba(43,58,85,.35);
+}
+
+/* Gomme sélectionnée : stylo rouge */
+#btn-erase.active-eraser {
+  color: #fff;
+  background: var(--red-pen);
+  border-color: var(--red-pen);
+  box-shadow: 2px 2px 0 rgba(192,57,43,.35);
+  transform: rotate(0deg) scale(1.05);
+}
 
 /* ---------- Bouton mode crayon / stylo (séparé) ---------- */
 .mode-row {
@@ -242,14 +259,56 @@ body {
 .mode-toggle:hover { transform: rotate(0deg) scale(1.04); }
 .mode-toggle:active { transform: translate(1px, 2px); box-shadow: none; }
 
-/* Case "correction en temps réel" */
+/* ---------- Case "correction en temps réel" : interrupteur dessiné ---------- */
 .check-toggle {
   font-family: 'Caveat', cursive;
-  font-size: 1.2rem; color: var(--ink);
-  display: flex; align-items: center; gap: .4rem;
+  font-size: 1.2rem;
+  color: var(--pencil);
+  display: flex; align-items: center; gap: .55rem;
   cursor: pointer;
+  user-select: none;
 }
-.check-toggle input { accent-color: var(--red-pen); width: 1.05em; height: 1.05em; }
+/* cacher la vraie case à cocher, garder l'accessibilité */
+.check-toggle input {
+  position: absolute; opacity: 0; width: 0; height: 0;
+}
+/* piste de l'interrupteur, contour "au crayon" */
+.check-toggle .switch {
+  width: 46px; height: 24px;
+  border: 2px solid var(--line-dark);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  background: #f1ead6;
+  position: relative;
+  transition: background .15s;
+  flex-shrink: 0;
+}
+/* curseur : petite gomme grise */
+.check-toggle .switch::after {
+  content: "";
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  background: #9aa2b1;
+  border-radius: 60% 45% 55% 50%;
+  box-shadow: 1px 1px 0 rgba(43,58,85,.3);
+  transition: left .15s, background .15s;
+}
+.check-toggle input:checked + .switch {
+  background: #fdeae6;
+}
+.check-toggle input:checked + .switch::after {
+  left: 24px;
+  background: var(--red-pen);
+}
+/* état "on" : libellé en rouge, comme corrigé au stylo rouge */
+.check-toggle input:checked ~ .check-label {
+  color: var(--red-pen);
+  font-weight: 700;
+}
+.check-toggle input:focus-visible + .switch {
+  outline: 2px dashed var(--red-pen);
+  outline-offset: 2px;
+}
 
 /* ---------- Pavé numérique ---------- */
 .page-footer { margin-top: 1.4rem; }

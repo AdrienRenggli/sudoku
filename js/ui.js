@@ -5,8 +5,10 @@ export class UI {
     this.timerEl = document.getElementById('timer');
     this.statusEl = document.getElementById('status');
     this.modeBtn = document.getElementById('toggle-mode');
-    this.handlers = handlers; // { setCell, select, undo, ... }
+    this.eraseBtn = document.getElementById('btn-erase');
+    this.handlers = handlers;
     this.cells = [];
+    this.eraserActive = false;
 
     for (let r = 0; r < 9; r++) {
       for (let c = 0; c < 9; c++) {
@@ -14,15 +16,17 @@ export class UI {
         cell.className = 'cell';
         cell.dataset.row = r;
         cell.dataset.col = c;
-        cell.addEventListener('click', () => handlers.select(r, c));
+        cell.addEventListener('click', () => handlers.cellClick(r, c));
         this.boardEl.appendChild(cell);
         this.cells.push(cell);
       }
     }
 
-    document.querySelectorAll('.num').forEach(btn =>
-      btn.addEventListener('click', () => handlers.setCell(+btn.dataset.value)));
-    document.getElementById('btn-erase').addEventListener('click', () => handlers.setCell(0));
+    // Chiffres : sélection du chiffre actif ("chiffre puis case")
+    this.numBtns = [...document.querySelectorAll('.num')];
+    this.numBtns.forEach(btn =>
+      btn.addEventListener('click', () => handlers.pickDigit(+btn.dataset.value)));
+    this.eraseBtn.addEventListener('click', () => handlers.erase());
     document.getElementById('btn-undo').addEventListener('click', handlers.undo);
     document.getElementById('btn-new').addEventListener('click', handlers.newGame);
     document.getElementById('btn-restart').addEventListener('click', handlers.restart);
@@ -39,8 +43,9 @@ export class UI {
     });
 
     document.addEventListener('keydown', e => {
-      if (e.key >= '1' && e.key <= '9') handlers.setCell(+e.key);
-      else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') handlers.setCell(0);
+      if (e.key >= '1' && e.key <= '9') handlers.pickDigit(+e.key);
+      else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0' || e.key === 'Escape') handlers.erase();
+      else if (e.key === 'Enter' || e.key === ' ') handlers.confirmCell();
       else if (e.key.toLowerCase() === 'n') handlers.toggleMode();
       else if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) handlers.arrow(e.key);
     });
@@ -68,6 +73,17 @@ export class UI {
       label.textContent = 'valeur certaine';
       this.modeBtn.classList.remove('note-mode');
     }
+  }
+
+  // Met en surbrillance le chiffre actif sur le pavé
+  renderActiveDigit(digit) {
+    this.numBtns.forEach(btn =>
+      btn.classList.toggle('active-digit', +btn.dataset.value === digit));
+  }
+
+  setEraserActive(active) {
+    this.eraserActive = active;
+    this.eraseBtn.classList.toggle('active-eraser', active);
   }
 
   render(board) {

@@ -7,18 +7,26 @@ export class Board {
     this.values = puzzle.map(r => [...r]);  // valeurs courantes
     this.notes = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => new Set()));
     this.solution = solution;
-    this.history = [];   // [{row, col, prevValue, prevNotes:[...]}]
-    this.selected = null;
-    this.mode = 'note';     // on commence au crayon : possibilités
+    this.history = [];      // [{row, col, prevValue, prevNotes:[...]}]
+    this.selected = null;   // case sélectionnée
+    this.selectedDigit = 0; // chiffre actif (0 = aucun)
     this.liveCheck = false; // correction en temps réel désactivée par défaut
+    this.mode = 'value';    // 'value' | 'note'
   }
 
   select(row, col) { this.selected = { row, col }; }
 
   isGiven(row, col) { return this.given[row][col] !== 0; }
 
-  setCell(value) {
-    const { row, col } = this.selected ?? {};
+  // Active/désactive le chiffre choisi sur le pavé
+  pickDigit(digit) {
+    this.selectedDigit = (this.selectedDigit === digit) ? 0 : digit;
+    return this.selectedDigit;
+  }
+
+  setCell(value, row, col) {
+    // Case ciblée : arguments explicites, sinon la case sélectionnée
+    if (row === undefined) ({ row, col } = this.selected ?? {});
     if (row === undefined || this.isGiven(row, col)) return false;
     const snap = { row, col, prevValue: this.values[row][col], prevNotes: [...this.notes[row][col]] };
 
@@ -26,11 +34,10 @@ export class Board {
       this.notes[row][col].has(value)
         ? this.notes[row][col].delete(value)
         : this.notes[row][col].add(value);
-      this.history.push(snap);
-      return true;
+    } else {
+      this.values[row][col] = value;
+      if (value !== 0) this.notes[row][col].clear();
     }
-    this.values[row][col] = value;
-    if (value !== 0) this.notes[row][col].clear();
     this.history.push(snap);
     return true;
   }
