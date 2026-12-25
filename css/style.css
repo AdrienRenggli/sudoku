@@ -2,12 +2,13 @@
   --paper: #fdf9ee;
   --paper-edge: #f3ecd8;
   --ink: #2b3a55;
-  --pencil: #4a5b7a;
+  --pencil: #565d68;          /* gris plus foncé : possibilités au crayon */
   --blue-pen: #2456c4;
   --red-pen: #c0392b;
   --green-pen: #2e7d4f;
   --line: #b9c2d6;
   --line-dark: #2b3a55;
+  --digit-font: 'Patrick Hand', 'Kalam', cursive; /* chiffres manuscrits lisibles */
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -123,18 +124,25 @@ body {
   background: #fffdf7;
   box-shadow: 2px 3px 0 rgba(43,58,85,.12);
   user-select: none;
-  font-size: clamp(1rem, 4.5vw, 1.5rem);
+  /* chiffres lisibles : police claire, taille adaptée aux petits écrans */
+  font-family: var(--digit-font);
+  font-size: clamp(.95rem, 4.2vw, 1.45rem);
 }
 .cell {
   display: flex; align-items: center; justify-content: center;
   border: 1px solid var(--line);
-  font-size: 1em;
+  font-family: var(--digit-font);
+  font-weight: 400;
+  line-height: 1;               /* évite que 3, 6, 7, 8, 9 débordent */
+  padding: 0;
+  font-size: .95em;             /* Patrick Hand est compact : on peut remettre une belle taille */
   color: var(--blue-pen);
   cursor: pointer;
   position: relative;
   transition: background .1s;
   min-width: 0;
-  overflow: hidden;
+  min-height: 0;
+  overflow: visible;            /* plus de chiffres coupés en bas/haut */
 }
 /* traits plus marqués tous les 3 */
 .cell:nth-child(3n) { border-right: 2px solid var(--line-dark); }
@@ -144,14 +152,14 @@ body {
 
 .cell.given {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 400;
 }
 .cell.wrong { color: var(--red-pen); }
 .cell.selected { background: #f7e8b5 !important; }
 .cell.peer { background: #faf3dd; }
 .cell.wrong, .cell.error { background: #fbe0da; }
 
-/* notes : petits chiffres au crayon */
+/* notes : petits chiffres au crayon (gris foncé lisible) */
 .cell.notes { color: var(--pencil); }
 .cell.notes .notes-grid {
   display: grid;
@@ -161,10 +169,13 @@ body {
 }
 .cell.notes i {
   font-style: normal;
-  font-size: .6rem;
-  color: #8b93a5;
+  font-family: var(--digit-font);
+  font-weight: 400;
+  font-size: .58em;
+  line-height: 1;
+  color: var(--pencil);
   display: flex; align-items: center; justify-content: center;
-  opacity: .85;
+  opacity: .95;
 }
 
 /* ---------- Boutons "écrits à la main" ---------- */
@@ -196,6 +207,9 @@ body {
   background: var(--blue-pen);
   border-color: var(--blue-pen);
 }
+
+/* pavé numérique : chiffres lisibles eux aussi */
+.numpad .num { font-family: var(--digit-font); }
 
 /* ---------- Bouton mode crayon / stylo (séparé) ---------- */
 .mode-row {
@@ -279,4 +293,5 @@ body {
   .booklet { padding: 1.5rem .75rem 2rem; }
   #status { font-size: 1rem; }
   .numpad .num { width: 38px; height: 38px; }
+  .board { font-size: clamp(.85rem, 4vw, 1.2rem); }
 }
