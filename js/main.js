@@ -6,6 +6,8 @@ import { Timer } from './timer.js';
 
 let board = null;
 
+const timer = new Timer(t => ui.setTimer(t));
+
 function checkSolved() {
   if (board.isSolved()) {
     timer.stop();
@@ -15,59 +17,75 @@ function checkSolved() {
 
 function afterMove() {
   ui.render(board);
-  checkSolved();
+  if (board.liveCheck) checkSolved();
 }
 
-const timer = new Timer(t => ui.setTimer(t));
 const ui = new UI({
-  // Clic sur une case : écrit le chiffre actif ou efface (bascule)
   cellClick: (row, col) => {
-    const current = board.values[row][col];
-    if (board.selectedDigit && !board.isGiven(row, col)) {
+    if (ui.eraserActive) {
+      // mode gomme armé : on efface la case cliquée
+      if (!board.isGiven(row, col)) board.setCell(0, row, col);
+    } else if (board.selectedDigit && !board.isGiven(row, col)) {
       // même chiffre que la case : on efface, sinon on écrit
-      if (current === board.selectedDigit) board.setCell(0, row, col);
+      if (board.values[row][col] === board.selectedDigit) board.setCell(0, row, col);
       else board.setCell(board.selectedDigit, row, col);
     }
     board.select(row, col);
     afterMove();
   },
+
   // Chiffre choisi sur le pavé : reste actif jusqu'à désélection
   pickDigit: digit => {
     const active = board.pickDigit(digit);
     ui.renderActiveDigit(active);
-    if (active) ui.setEraserActive(false);
-    // appliquer tout de suite à la case sélectionnée, si elle est libre
-    if (active && board.selected && !board.isGiven(board.selected.row, board.selected.col)) {
-      board.setCell(active, board.selected.row, board.selected.col);
+    if (active) {
+      ui.setEraserActive(false); // quitter le mode gomme
+      const sel = board.selected;
+      if (sel && !board.isGiven(sel.row, sel.col)) board.setCell(active, sel.row, sel.col);
     }
     afterMove();
   },
+
+  // La gomme est un mode : 1er clic = armer, 2e clic = ranger
   erase: () => {
-    if (board.selected) {
+    ui.setEraserActive(!ui.eraserActive);
+    if (ui.eraserActive) {
+      board.selectedDigit = 0;
+      ui.renderActiveDigit(0);
+      ui.setStatus('Mode gomme : cliquez les cases à effacer.');
+    } else {
+      ui.setStatus('');
+    }
+  },
+
+  // Effacement ponctuel au clavier (Suppr / Backspace / 0)
+  keyboardErase: () => {
+    if (board.selected && !board.isGiven(board.selected.row, board.selected.col)) {
       board.setCell(0, board.selected.row, board.selected.col);
     }
+    afterMove();
+  },
+
+  escape: () => {
+    ui.setEraserActive(false);
     board.selectedDigit = 0;
     ui.renderActiveDigit(0);
-    ui.setEraserActive(!ui.eraserActive); // rouge = mode gomme actif
-    afterMove();
+    ui.render(board);
   },
-  confirmCell: () => { // Entrée / Espace au clavier
-    if (!board.selected) return;
-    const { row, col } = board.selected;
-    if (board.selectedDigit === 0) return;
-    if (board.values[row][col] === board.selectedDigit) board.setCell(0, row, col);
-    else board.setCell(board.selectedDigit, row, col);
-    afterMove();
-  },
-  undo: () => { board.undo(); ui.render(board); },  toggleMode: () => {
+
+  undo: () => { board.undo(); ui.render(board); },
+
+  toggleMode: () => {
     board.mode = board.mode === 'value' ? 'note' : 'value';
     ui.toggleModeLabel(board.mode);
   },
+
   setLiveCheck: enabled => {
     board.liveCheck = enabled;
     ui.render(board);
     if (enabled) checkSolved();
   },
+
   arrow: key => {
     if (!board.selected) return board.select(0, 0);
     let { row, col } = board.selected;
@@ -78,6 +96,7 @@ const ui = new UI({
     board.select(row, col);
     ui.render(board);
   },
+
   restart: () => {
     board.reset();
     board.selectedDigit = 0;
@@ -87,12 +106,14 @@ const ui = new UI({
     ui.setStatus('Grille réinitialisée.');
     ui.render(board);
   },
+
   solve: () => {
     board.revealSolution();
     timer.stop();
     ui.setStatus('Solution affichée.');
     ui.render(board);
   },
+
   newGame: () => startGame(ui.difficulty),
 });
 

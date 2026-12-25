@@ -22,9 +22,7 @@ export class UI {
       }
     }
 
-    // Chiffres : sélection du chiffre actif ("chiffre puis case")
-    this.numBtns = [...document.querySelectorAll('.num')];
-    this.numBtns.forEach(btn =>
+    document.querySelectorAll('.num').forEach(btn =>
       btn.addEventListener('click', () => handlers.pickDigit(+btn.dataset.value)));
     this.eraseBtn.addEventListener('click', () => handlers.erase());
     document.getElementById('btn-undo').addEventListener('click', handlers.undo);
@@ -33,24 +31,18 @@ export class UI {
     document.getElementById('btn-solve').addEventListener('click', handlers.solve);
     this.modeBtn.addEventListener('click', () => handlers.toggleMode());
 
-    // Correction en temps réel : désactivée par défaut
-    this.liveCheck = false;
-    const checkEl = document.getElementById('check-live');
-    checkEl.checked = false;
-    checkEl.addEventListener('change', () => {
-      this.liveCheck = checkEl.checked;
-      handlers.setLiveCheck(this.liveCheck);
+    document.getElementById('check-live').addEventListener('change', e => {
+      handlers.setLiveCheck(e.target.checked);
     });
 
     document.addEventListener('keydown', e => {
       if (e.key >= '1' && e.key <= '9') handlers.pickDigit(+e.key);
-      else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0' || e.key === 'Escape') handlers.erase();
-      else if (e.key === 'Enter' || e.key === ' ') handlers.confirmCell();
+      else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') handlers.keyboardErase();
+      else if (e.key === 'Escape') handlers.escape();
       else if (e.key.toLowerCase() === 'n') handlers.toggleMode();
       else if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) handlers.arrow(e.key);
     });
 
-    // Sélecteur de difficulté "entouré à la main"
     this.difficulty = 'medium';
     document.querySelectorAll('.diff-option').forEach(btn =>
       btn.addEventListener('click', () => {
@@ -61,29 +53,19 @@ export class UI {
       }));
   }
 
-  toggleModeLabel(mode) {
-    const icon = this.modeBtn.querySelector('.mode-icon');
-    const label = this.modeBtn.querySelector('.mode-label');
-    if (mode === 'note') {
-      icon.textContent = '✏️';
-      label.textContent = 'possibilités';
-      this.modeBtn.classList.add('note-mode');
-    } else {
-      icon.textContent = '🖊️';
-      label.textContent = 'valeur certaine';
-      this.modeBtn.classList.remove('note-mode');
-    }
-  }
-
-  // Met en surbrillance le chiffre actif sur le pavé
-  renderActiveDigit(digit) {
-    this.numBtns.forEach(btn =>
-      btn.classList.toggle('active-digit', +btn.dataset.value === digit));
-  }
-
   setEraserActive(active) {
     this.eraserActive = active;
     this.eraseBtn.classList.toggle('active-eraser', active);
+  }
+
+  renderActiveDigit(digit) {
+    document.querySelectorAll('.num').forEach(btn =>
+      btn.classList.toggle('active-digit', +btn.dataset.value === digit));
+  }
+
+  toggleModeLabel(mode) {
+    this.modeBtn.querySelector('.mode-label').textContent = mode === 'note' ? 'possibilités' : 'valeur';
+    this.modeBtn.classList.toggle('note-mode', mode === 'note');
   }
 
   render(board) {
@@ -93,8 +75,8 @@ export class UI {
         const v = board.values[r][c];
         cell.textContent = v !== 0 ? v : '';
         cell.classList.toggle('given', board.isGiven(r, c));
-        cell.classList.toggle('error', this.liveCheck && !board.isGiven(r, c) && board.conflicts(r, c));
-        cell.classList.toggle('wrong', this.liveCheck && !board.isGiven(r, c) && v !== 0 && !board.isCorrect(r, c));
+        cell.classList.toggle('error', board.liveCheck && !board.isGiven(r, c) && board.conflicts(r, c));
+        cell.classList.toggle('wrong', board.liveCheck && !board.isGiven(r, c) && v !== 0 && !board.isCorrect(r, c));
         const notes = board.notes[r][c];
         cell.classList.toggle('notes', v === 0 && notes.size > 0);
         if (v === 0 && notes.size > 0) {
